@@ -821,8 +821,9 @@ const calHome = "#/cal", monthHref = () => `#/cal/${C.id}`;
 // 週圖小圖：以 pos（主體中心）置中、依 zoom 放大，邊緣不露白
 const thumb = p => {
   const [cx, cy] = (p.pos || "50% 50%").split(" ").map(parseFloat), z = p.zoom || 1;
-  const at = c => Math.min(0, Math.max(100 - 100 * z, 50 - c * z)).toFixed(2);
-  return `<img src="${p.img}" alt="" style="width:${z*100}%;height:${z*100}%;left:${at(cx)}%;top:${at(cy)}%">`;
+  // 右側 38% 是淡出區，所以水平以 40% 處當視覺中心，右緣可留空（會被淡出蓋掉）
+  const at = (c, t, fade) => Math.min(0, Math.max(100 - 100 * z - fade, t - c * z)).toFixed(2);
+  return `<img src="${p.img}" alt="" style="width:${z*100}%;height:${z*100}%;left:${at(cx, 40, 38)}%;top:${at(cy, 50, 0)}%">`;
 };
 const pageBg = () => `<div class="pagebg" aria-hidden="true"><img src="${C.cover.img}" alt=""></div>`;
 const calBar = up => `<header class="bar tbar"><div class="wrap"><nav class="crumbs" aria-label="目前位置"><a class="up" href="${up}" aria-label="${up === "#/" ? "回作品總覽" : "回上一層"}">${ic("back")}</a><span class="ctitle">${CAL.title}</span></nav></div></header>`;
