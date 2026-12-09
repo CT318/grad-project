@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>城市日曆・畫臺灣</title>
+<title>立體城市著色週曆・旅行臺灣</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;500;600;900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
+/* 明體：自帶 Noto Serif TC（可變字重）的子集，只含網站用到的字（index.html 與日曆資料）。
+   Google Fonts 的中文字型是分塊延遲載入，沒載到的字會先用別的字型頂替，標題裡會有幾個字粗細不同；自帶子集就不會。
+   之後新增文字若有子集裡沒有的字，會退回 Google 的 Noto Serif TC；要重做子集：用 fontTools.subset 從 NotoSerifTC-VF.ttf 依新文字重出 fonts/serif-tc-subset.woff。 */
+@font-face{font-family:"SiteSerifTC";src:url("fonts/serif-tc-subset.woff") format("woff");font-weight:200 900;font-display:block}
 /* ===== 風格：照產品部日曆 v3（台灣老印刷）=====
    紙色 #F4EFE6、墨藍 #22343E、磚紅、淡灰；中文明體、數字 Old Standard；紙紋。
 
@@ -20,7 +24,7 @@
 :root{
   --paper:#F4EFE6; --paper2:#EAE2D3; --card:#FBF8F2; --ink:#22343E; --ink2:#3E4B55; --muted:#6F6A62; --line:#CFC6B6; --cardline:#D8CEBD;
   --red:#A6402E; --green:#4F6B5A; --amber:#8A6A2E; --onink:#FBF6EC; --deep:#16232A;
-  --zh:"GenRyuMin2 TC","源流明體","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --zh:"SiteSerifTC","GenRyuMin2 TC","源流明體","Noto Serif TC","Songti TC","PMingLiU",serif;
   --num:"Old Standard TT","Times New Roman",serif;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --fs-body:20px;
@@ -119,8 +123,9 @@ h1,h2,h3{font-weight:900;letter-spacing:.1em;line-height:1.3;margin:0}
 .foot-bar .btn{min-height:56px;font-size:17px;padding:0 20px;border-width:1.5px}
 
 /* ========== 總覽 ========== */
-.posters{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:max(24px,calc((100vh - 84px - 560px) / 2));align-items:start}
+.posters{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:max(24px,calc((100vh - 84px - 560px) / 2));align-items:stretch}
 .poster{position:relative;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--card)}
+.posters .poster{box-shadow:0 0 0 1px rgba(34,52,62,.07),0 2px 4px rgba(34,52,62,.05),0 22px 40px -24px rgba(34,52,62,.38)}  /* 卡片和米色背景分開 */
 .poster .stage{flex:none;aspect-ratio:2/1;border-radius:0;box-shadow:none}
 .poster.sc .stage{background:radial-gradient(90% 80% at 50% 25%,#FFFDF8,#EDE5D6)}
 .poster.sc .stage::after{mix-blend-mode:multiply;opacity:.6}
@@ -128,11 +133,12 @@ h1,h2,h3{font-weight:900;letter-spacing:.1em;line-height:1.3;margin:0}
 .poster .mapsheet{position:absolute;left:24%;right:24%;top:9%;transform:rotate(-2.5deg);background:#fff;padding:2.2%;box-shadow:0 26px 40px -20px rgba(34,52,62,.55),0 0 0 1px rgba(34,52,62,.08)}
 .poster .mapsheet::before{content:"";position:absolute;inset:0;background:#fff;transform:rotate(4deg) translate(2%,2%);z-index:-1;box-shadow:0 20px 30px -20px rgba(34,52,62,.5)}
 .poster .cap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 30px 28px}
-.poster .no{font-family:var(--num);font-size:18px;color:var(--red);letter-spacing:.1em}
+.poster .pno{font-family:var(--num);font-size:18px;color:var(--red);letter-spacing:.1em}
 .poster h2{font-size:44px;letter-spacing:.24em;margin-top:2px}
 .poster p{margin:2px 0 0;color:var(--ink2);font-size:19px}
+.poster.cal h2{font-size:40px;letter-spacing:.1em;white-space:nowrap}  /* 「立體城市著色週曆」八個字放一行 */
 
-/* ========== 城市日曆：一年十二個月 ========== */
+/* ========== 立體城市著色週曆：產品首頁（一季三個月） ========== */
 .yhead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:34px 0 24px}
 .yhead h1{font-size:44px;letter-spacing:.2em}
 .yhead p{margin:6px 0 0;color:var(--muted);font-size:18px;letter-spacing:.1em}
@@ -153,6 +159,8 @@ h1,h2,h3{font-weight:900;letter-spacing:.1em;line-height:1.3;margin:0}
 /* 準備中：平的、紙色，有淡淡的六角形 */
 .mcard.soon{background:rgba(234,226,211,.45);border:1.5px dashed #CDBFA8;color:#8B8478}
 .soon-tag{font-size:15px;letter-spacing:.2em;padding:2px 12px;border:1px solid currentColor;border-radius:999px;white-space:nowrap}
+
+.wk .d.lr i{color:var(--red)}
 
 /* ========== 月份頁 ========== */
 .mstage{height:440px;margin-top:22px}
@@ -266,20 +274,7 @@ dialog::backdrop{background:rgba(22,35,42,.5)}
 .dlg .row{display:flex;gap:12px;margin:16px 0 0;flex-wrap:wrap}
 .dlg .demo{margin:16px 0 0;color:var(--red);font-size:17px}
 
-/* ========== 畫臺灣（隊友） ========== */
-.maphead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:30px 0 22px}
-.maphead h1{font-size:44px;letter-spacing:.16em}
-.maphead p{margin:6px 0 0;color:var(--muted);font-size:18px}
-.paperstack{position:relative}
-.paperstack::before,.paperstack::after{content:"";position:absolute;inset:0;border-radius:6px;background:#FBF9F4;box-shadow:0 10px 24px -14px rgba(34,52,62,.5)}
-.paperstack::before{transform:rotate(-1.2deg) translate(-4px,8px)}
-.paperstack::after{transform:rotate(.9deg) translate(6px,6px)}
-.mapwrap{position:relative;z-index:1;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:6px;background:#fff;box-shadow:0 26px 50px -26px rgba(34,52,62,.55),0 0 0 1px rgba(34,52,62,.06)}
-.map{position:relative;width:100%}
-.map.big{width:200%}
-.map img{width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.dot{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:var(--ink);border:3px solid #fff;color:var(--onink);font-family:var(--num);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 10px rgba(34,52,62,.4)}
-.dot:active,.dot:focus-visible{background:var(--red)}
+/* ========== 旅行臺灣（隊友）：沿用的清單／景點頁元件 ========== */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
 .seg button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;padding:0 12px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-size:20px;font-weight:700;letter-spacing:.16em}
 .seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--ink);color:var(--onink)}
@@ -364,6 +359,336 @@ dialog::backdrop{background:rgba(22,35,42,.5)}
   .grid{grid-template-columns:1fr 1fr}
   .empty{grid-template-columns:200px 1fr}
 }
+/* ========== 旅行臺灣（隊友）：2026-12-09 改版的顏色與字體，只套在 #/travel*、#/scenic*（body.theme-travel） ==========
+   城市日曆與總覽不受影響。按鈕底色用 --primary，--ink 只留給文字。 */
+body.theme-travel{
+  --paper:#FCFAF6; --card:#FFFFFF; --line:#E6DFD3; --cardline:#E6DFD3; --paper2:#F3EFE7;
+  --primary:#144789; --primarysoft:#96AFD2; --muted:#6B6A66;
+  --zh:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; --num:"Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+  --lift:0 1px 2px rgba(20,71,137,.06),0 14px 28px -18px rgba(20,40,70,.35);
+  background:var(--paper);letter-spacing:.02em
+}
+.theme-travel h1,.theme-travel h2,.theme-travel h3{font-weight:700;letter-spacing:.04em}
+.theme-travel :focus-visible{outline-color:var(--primary)}
+.theme-travel .bar{background:rgba(252,250,246,.95)}
+.theme-travel .btn{border-color:var(--primary);color:var(--primary);background:var(--card);letter-spacing:.06em;min-height:56px}
+.theme-travel .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.theme-travel .btn.big{min-height:72px;padding:0 36px;font-size:22px}
+.theme-travel .go{background:var(--primary);color:#fff;box-shadow:0 6px 14px -6px rgba(20,71,137,.55)}
+.theme-travel .sh{margin:56px 0 22px}
+.theme-travel .sh h2{font-size:28px;letter-spacing:.08em}
+.theme-travel .seg button{border-color:var(--primary);color:var(--primary);letter-spacing:.08em}
+.theme-travel .seg button[aria-selected="true"],.theme-travel .seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.theme-travel .shero .bigno{color:var(--primary);font-weight:700}
+.theme-travel .rows dt{color:var(--primary);letter-spacing:.08em}
+.theme-travel .mode a:not(.vcard):not(.btn){color:var(--primary);text-decoration-color:var(--primarysoft)}
+.theme-travel .mode,.theme-travel .scard{background:var(--card);border:1px solid var(--cardline)}
+.theme-travel .thumb .no{background:rgba(20,71,137,.88)}
+.theme-travel .vplay{background:rgba(252,250,246,.94);color:var(--primary)}
+.theme-travel .style .box{background:var(--card)}
+.theme-travel .style.wait .box{background:var(--paper2);border-color:var(--cardline)}
+.theme-travel .style figcaption .num{color:var(--primary)}
+.muted{color:var(--muted)}
+
+/* 頂部列：可點的路徑 */
+.tbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:84px}
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;font-size:22px;min-width:0}
+.crumbs a,.crumbs .cur{display:inline-flex;align-items:center;min-height:56px;padding:0 4px}
+.crumbs a{color:var(--primary);font-weight:700;text-decoration:underline;text-decoration-color:var(--primarysoft);text-decoration-thickness:2px;text-underline-offset:6px}
+.crumbs a:first-child{color:var(--ink);font-size:26px;font-weight:900;text-decoration:none;letter-spacing:.08em}
+.crumbs .cur{color:var(--muted)}
+.crumbs .cur:first-child{color:var(--ink);font-size:26px;font-weight:900;letter-spacing:.08em}
+.crumbs .sep{color:var(--muted);font-size:20px}
+.pill{display:inline-flex;align-items:center;min-height:56px;padding:0 24px;border:1.5px solid var(--cardline);border-radius:999px;background:var(--card);font-size:20px;white-space:nowrap}
+
+/* 下一步：每頁最後的大按鈕 */
+.nextstep{display:flex;align-items:center;justify-content:flex-end;gap:20px;flex-wrap:wrap;margin-top:56px}
+.nextstep .textlink{margin-right:auto}
+.nextstep.two{justify-content:space-between}
+.textlink{display:inline-flex;align-items:center;gap:4px;min-height:56px;font-size:21px;color:var(--ink);text-decoration:none}
+.thead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin:34px 0 22px}
+.thead h1{font-size:44px}
+.thead h1 small{font-size:22px;font-weight:400;color:var(--muted);margin-left:18px;letter-spacing:.04em}
+.thead .hint{margin:8px 0 0;color:var(--primary);font-size:20px}
+.tph{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border:2px dashed var(--cardline);border-radius:18px;background:var(--paper2)}
+.tph span{font-size:16px;letter-spacing:.14em;color:var(--muted);padding:3px 14px;border-radius:999px;background:rgba(255,255,255,.85)}
+
+/* 首頁 */
+.thero{position:relative;height:clamp(380px,62vh,560px);overflow:hidden;background:#BFD7EA}
+.thero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.thero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(252,250,246,.95) 0,rgba(252,250,246,.82) 34%,rgba(252,250,246,0) 62%)}
+.thero .wrap{position:relative;z-index:2;height:100%;display:flex;align-items:center}
+.tcopy{max-width:500px}
+.tcopy h1{font-size:52px;line-height:1.3;font-weight:900;color:var(--ink)}
+.tcopy p{margin:18px 0 0;font-size:21px;line-height:1.8;color:var(--ink2)}
+.tcopy p.sm{margin-top:10px;font-size:18px;color:var(--primary)}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px;min-height:72px;padding:10px 26px;border-radius:18px;background:var(--card);border:1.5px solid var(--primarysoft);text-decoration:none;font-size:20px;color:var(--ink)}
+.resume .r{display:inline-flex;align-items:center;gap:4px;color:var(--primary);font-weight:700}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
+.path{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:150px;padding:24px 84px 24px 26px;border-radius:20px;background:var(--card);border:1px solid var(--cardline);text-decoration:none;color:var(--ink);text-align:left;font:inherit}
+.path b{font-size:25px;font-weight:700}
+.path span{font-size:18px;color:var(--muted)}
+.path .go{position:absolute;right:20px;bottom:20px}
+#themes{scroll-margin-top:90px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.theme{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--cardline);text-decoration:none;color:var(--ink)}
+.theme .tart{position:relative;display:block;aspect-ratio:2000/1413;background:#F4F7FB;margin:0}
+.theme .tart .tp{position:absolute}
+.theme .tart .tp img{width:100%;height:100%}
+.theme .tart .tph{position:absolute;inset:0;aspect-ratio:auto;border:0;border-radius:0}
+.theme .tx{display:flex;flex-direction:column;gap:4px;padding:18px 22px 22px}
+.theme .tx b{font-size:26px;font-weight:700}
+.theme .tx span{font-size:18px;color:var(--ink2)}
+.theme .tx small{font-size:17px;color:var(--primary);font-weight:700}
+.theme .go{position:absolute;right:18px;bottom:20px}
+.theme.soon{color:var(--muted);background:transparent;border:1.5px dashed var(--cardline)}
+.theme.soon .tx span{color:var(--muted)}
+.theme.soon .soon-tag{align-self:flex-start;color:var(--muted);font-weight:400}
+.toolsband{position:relative;display:grid;grid-template-columns:220px 1fr auto;align-items:center;gap:26px;padding:16px 26px 16px 16px;border-radius:20px;background:var(--card);border:1px solid var(--cardline);text-decoration:none;color:var(--ink);margin-top:10px}
+.toolsband .tph{aspect-ratio:3/2}
+.toolsband .tx b{display:block;font-size:22px;font-weight:700;line-height:1.6}
+.toolsband .tx span{display:block;margin-top:4px;color:var(--primary);font-size:18px}
+
+/* 開盒指南、拼起來：步驟 */
+.inbox{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.inbox li{padding:8px 18px;border-radius:999px;background:var(--card);border:1px solid var(--cardline);font-size:19px}
+.inbox b{color:var(--primary)}
+.inbox + .muted{margin:12px 0 0;font-size:18px}
+.steps{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:20px}
+.steps > li{display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:center;padding:18px;border-radius:22px;background:var(--card);border:1px solid var(--cardline)}
+.steps > li.wide{grid-template-columns:minmax(0,1.3fr) 1fr}
+.steps .k{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--primary);color:var(--primary);font-family:var(--num);font-size:21px;font-weight:700}
+.steps h3{font-size:26px;margin:10px 0 6px}
+.steps p{margin:0 0 12px;font-size:20px;color:var(--ink2)}
+.steps .btn{margin-top:4px}
+.steps .tips{margin:0;padding-left:1.2em;font-size:19px;color:var(--ink2)}
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.diagram{width:100%;height:auto;display:block}
+.after{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.after h3{font-size:24px;margin-top:22px}
+.after .muted{margin:0}
+.golist{list-style:none;margin:8px 0 0;padding:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.golist a,.srow{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--cardline);text-decoration:none;color:var(--ink)}
+.golist .tx,.srow .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.golist b,.srow b{font-size:20px;font-weight:700}
+.golist small,.srow small{font-size:16px;color:var(--muted)}
+.golist .go{width:44px;height:44px}
+.theme-travel .no,.tdot{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;font-family:var(--num);font-weight:700}
+.golist .no,.srow .no,.slist .no{width:40px;height:40px;border:2px solid var(--primary);color:var(--primary);font-size:18px;background:#fff}
+
+/* 主題頁：四片臺灣 */
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;align-items:start}
+.board{position:relative;aspect-ratio:2000/1413;margin:14px}
+.tpc{position:absolute;pointer-events:none;transform:translate(var(--gx),var(--gy)) scale(var(--s,1));transform-origin:50% 50%;transition:transform .25s ease,opacity .25s ease,filter .25s ease;filter:drop-shadow(0 2px 3px rgba(20,40,70,.10))}
+.tpc img,.pmini img,.pbig img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.tpc svg,.pmini svg,.pbig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.tpc path,.pmini path,.pbig path{fill:transparent;stroke:var(--primarysoft);stroke-width:2;stroke-dasharray:8 6;vector-effect:non-scaling-stroke}
+.tpc path{pointer-events:fill;cursor:pointer}
+.board.has-pick .tpc{opacity:.42}
+.tpc.on{--s:1.06;opacity:1!important;z-index:5;filter:drop-shadow(0 18px 22px rgba(20,40,70,.32)) drop-shadow(0 3px 4px rgba(20,40,70,.18))}
+.tpc.on path{stroke:var(--primary);stroke-width:3.5;stroke-dasharray:10 6}
+.dots{position:absolute;inset:0;pointer-events:none}
+.tpc .dots{display:none}
+.tpc.on .dots{display:block}
+.tdot{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border:2.5px solid var(--primary);background:#fff;color:var(--primary);font-size:17px;text-decoration:none;pointer-events:auto;box-shadow:0 2px 6px rgba(20,40,70,.25)}
+.tdot.done{background:var(--primary);color:#fff}
+.pbig .tdot{width:48px;height:48px;font-size:20px}
+.pmini .tdot{width:26px;height:26px;font-size:13px;border-width:2px;pointer-events:none;background:var(--primary);color:#fff}
+.side{padding:22px 24px 20px;border-radius:24px;background:var(--card);border:1px solid var(--cardline);box-shadow:var(--lift)}
+.side h2{font-size:30px;line-height:1.3}
+.side .cty,.phead .cty,.tool .cty{margin:8px 0 0;font-size:18px;color:var(--muted);line-height:1.6}
+.side .cty{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.side h3{font-size:20px;margin:12px 0 6px}
+.slist{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.slist a{display:flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:var(--ink);font-size:17px;line-height:1.3}
+.slist .no{width:32px;height:32px;font-size:14px}
+.side .prog{display:block;margin:6px 0 14px}
+.prog.strong{color:var(--primary);font-size:20px;font-weight:700}
+.side .btn.big{width:100%}
+.side .note{margin:10px 0 0;text-align:center;font-size:16px;color:var(--muted)}
+.pcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pcard{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px 16px 18px;border-radius:20px;background:var(--card);border:1px solid var(--cardline);text-decoration:none;color:var(--ink)}
+.pcard .tx{display:flex;flex-direction:column;line-height:1.5;padding-right:50px}
+.pcard .tx b{font-size:21px;font-weight:700}
+.pcard .tx small{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.pcard .tx > span{font-size:16px;color:var(--primary)}
+.pcard .go{position:absolute;right:14px;bottom:16px;width:44px;height:44px}
+.pmini{position:relative;display:block;width:100%}
+.pmini.lg{max-width:380px}
+
+/* 單片頁 */
+.phead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:26px}
+.pbig{position:relative;width:100%;filter:drop-shadow(0 16px 22px rgba(20,40,70,.22))}
+.pbig path{stroke:var(--primary);stroke-width:2.5}
+.phead h1{font-size:44px}
+.phead p{font-size:20px;line-height:1.9;color:var(--ink2);margin:14px 0 0}
+.phead .cnt{color:var(--ink);font-weight:700}
+.phead .cnt .prog{margin-left:12px}
+.phead .remind{padding:12px 18px;border-radius:14px;background:#EEF3FA;color:var(--primary);font-size:19px}
+.srows{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.srows li{display:flex;align-items:stretch;gap:14px}
+.srow{flex:1;min-width:0;padding:10px 18px 10px 10px}
+.srow .thumb{width:120px;flex:none;border-radius:10px}
+.srow .thumb .ph{font-size:28px}
+.check{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;min-width:150px;padding:0 20px;border:2px solid var(--primary);border-radius:16px;background:var(--card);color:var(--primary);font-size:19px;font-weight:700}
+.check .box{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2.5px solid var(--primary);border-radius:8px;background:#fff;color:transparent}
+.check .box svg{width:22px;height:22px}
+.check[aria-pressed="true"]{background:var(--primary);color:#fff}
+.check[aria-pressed="true"] .box{color:var(--primary);border-color:#fff}
+.check.big{margin-top:22px;min-height:64px;font-size:21px;border-radius:999px;padding:0 28px}
+.tstyles{grid-template-columns:repeat(3,1fr)}
+.tstyles .style .box{aspect-ratio:4/3}
+.tstyles .style.wait .box img{object-fit:contain;max-width:84%;max-height:84%;position:static}
+.tip{margin:20px 0 0;font-size:20px;line-height:1.9;color:var(--ink2)}
+.tip b{color:var(--primary);margin-right:14px}
+.switch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.switch a{display:flex;flex-direction:column;gap:6px;padding:12px 12px 14px;border-radius:18px;border:2px solid var(--cardline);background:var(--card);text-decoration:none;color:var(--ink);opacity:.72}
+.switch a.on{border-color:var(--primary);opacity:1;box-shadow:var(--lift)}
+.switch b{font-size:18px;font-weight:700;line-height:1.4}
+.switch a.on b{color:var(--primary)}
+.switch small{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* 景點頁新增 */
+.where{display:flex;align-items:center;gap:16px;margin-top:18px;padding:10px 18px 10px 10px;border-radius:16px;background:#EEF3FA;text-decoration:none;color:var(--ink);font-size:18px;line-height:1.5}
+.where .pmini{width:130px;flex:none}
+.where b{color:var(--primary)}
+.where small{display:block;font-size:16px;color:var(--muted)}
+.theme-travel .toolsband{margin-top:36px}
+.toolsband.slim{grid-template-columns:1fr auto;padding:18px 22px 18px 26px}
+
+/* 畫具的故事 */
+.tool{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;align-items:start;margin-top:24px;padding:22px;border-radius:24px;background:var(--card);border:1px solid var(--cardline)}
+.tool .inpic h3{font-size:19px;color:var(--primary);margin-bottom:10px}
+.tool .inpic .btn{margin-top:12px}
+.tool .story h2{font-size:26px;line-height:1.4}
+.tool .story p{font-size:20px;line-height:1.9;color:var(--ink2)}
+
+@media (max-width:900px){
+  .pick{grid-template-columns:1fr}
+  .paths,.themes{grid-template-columns:1fr 1fr}
+  .pcards,.switch{grid-template-columns:1fr 1fr}
+  .golist{grid-template-columns:1fr 1fr}
+  .phead{grid-template-columns:1fr}
+  .steps > li,.steps > li.wide{grid-template-columns:240px 1fr}
+  .tool{grid-template-columns:1fr 1fr}
+  .tool .story{grid-column:1/-1}
+}
+@media (max-width:600px){
+  body.theme-travel{--pad:18px;font-size:18px}
+  .crumbs{font-size:18px} .crumbs a:first-child,.crumbs .cur:first-child{font-size:21px}
+  .tbar .wrap{flex-wrap:wrap}
+  .thero{height:auto} .thero img{position:static;height:220px}
+  .thero::before{display:none}
+  .thero .wrap{padding-top:18px}
+  .tcopy h1{font-size:34px}
+  .paths,.themes,.pcards,.golist,.tool{grid-template-columns:1fr}
+  .thead{flex-direction:column} .thead h1{font-size:34px} .thead h1 small{display:block;margin:4px 0 0}
+  .board{margin:8px}
+  .tdot{width:32px;height:32px;font-size:14px}
+  .steps > li,.steps > li.wide{grid-template-columns:1fr}
+  .toolsband{grid-template-columns:1fr}
+  .srows li{flex-direction:column}
+  .srow .thumb{width:84px}
+  .tstyles{grid-template-columns:1fr 1fr}
+  .nextstep .btn.big{width:100%}
+}
+
+/* ========== 旅行臺灣：亮底主題補充（只在 body.theme-travel） ========== */
+.theme-travel .stage{background:linear-gradient(180deg,#FFFFFF 0%,#F5F0E7 100%);color:var(--ink);box-shadow:0 1px 0 rgba(20,40,70,.04),0 18px 36px -24px rgba(20,40,70,.25);border:1px solid var(--cardline)}
+.theme-travel .stage::after,.theme-travel .stage .floor{display:none}
+.theme-travel .sticker{filter:drop-shadow(0 10px 12px rgba(40,50,60,.16)) drop-shadow(0 1px 2px rgba(40,50,60,.12))}
+.theme-travel .photo{background:var(--paper2);color:var(--muted)}
+
+/* ========== 頂部列「‹」：看起來約 40px 細框圓，觸控範圍用 padding 撐到 56px ========== */
+.crumbs .up{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;min-height:56px;margin:0 4px 0 -12px;padding:0;background:none;border:0;color:var(--ink);text-decoration:none}
+.crumbs .up::before{content:"";position:absolute;width:40px;height:40px;border-radius:50%;border:1px solid var(--cardline);background:var(--card)}
+.crumbs .up{position:relative}
+.crumbs .up svg.i{position:relative;width:20px;height:20px;stroke-width:2}
+.theme-travel .crumbs .up{color:var(--primary)}
+.crumbs .up + .sep{display:none}
+.crumbs .up + .cur{color:var(--ink);font-size:26px;font-weight:900;letter-spacing:.08em}
+.ctitle{display:inline-flex;align-items:center;min-height:56px;font-size:22px;font-weight:900;letter-spacing:.2em;color:var(--ink)}
+
+/* ========== 立體城市著色週曆與總覽（body.theme-cal）：日曆原本的米紙色、墨藍、磚紅、明體；舞台改淺米紙色 ========== */
+.theme-cal .stage{background:radial-gradient(90% 80% at 50% 30%,#FDFBF6 0%,#EFE8DB 100%);color:var(--ink);box-shadow:0 1px 0 rgba(34,52,62,.05),0 22px 40px -28px rgba(34,52,62,.45)}
+.theme-cal .stage::after{mix-blend-mode:multiply;opacity:.6}
+.theme-cal .stage .floor{background:linear-gradient(180deg,rgba(34,52,62,.035),rgba(34,52,62,0));border-top:1px solid rgba(34,52,62,.06)}
+.theme-cal .sticker{filter:drop-shadow(0 12px 14px rgba(34,52,62,.22)) drop-shadow(0 2px 2px rgba(34,52,62,.12))}
+/* 總覽：日曆海報＝亮色桌面上的提亮產品照 */
+.poster .stage.desk{background:#FBF8F2}
+.poster .stage .wash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(.85)}
+.poster .stage.desk::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(65% 70% at 50% 55%,rgba(251,248,242,.75),rgba(251,248,242,.15) 75%)}
+.poster.cal .stage .photo-real{z-index:1;inset:9% 7% 5%;width:86%;height:86%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 16px 18px rgba(60,50,30,.2))}
+.poster.sc .stage .mapsheet{z-index:1}
+.poster .stage .wash{opacity:.3}
+/* 產品首頁 hero：產品照（之後換三城合照，改 CAL.hero 即可）＋淡水彩底，左側亮米色漸層壓標題 */
+.calhero{position:relative;height:250px;overflow:hidden;background:#F7F2E9}
+.calhero .wash{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 70%;opacity:.22}
+.calhero .hero-img{position:absolute;z-index:1;right:3%;top:4%;width:58%;height:66%;max-width:none;object-fit:contain;object-position:100% 100%;filter:drop-shadow(0 20px 22px rgba(60,50,30,.2))}
+.calhero::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(244,239,230,.97) 0,rgba(244,239,230,.88) 34%,rgba(244,239,230,0) 58%)}
+.calhero .wrap{position:relative;z-index:3;height:100%;display:flex;align-items:center;padding-bottom:96px;box-sizing:border-box}
+.calhero h1{white-space:nowrap;font-size:46px;line-height:1.5;letter-spacing:.14em;text-shadow:0 0 18px rgba(247,242,233,.95),0 0 4px rgba(247,242,233,.9)}
+.calhome{position:relative;z-index:4}
+.howcard{margin-top:-96px;background:rgba(252,250,245,.97);border-radius:24px;box-shadow:0 14px 34px -14px rgba(60,50,30,.28),0 1px 0 rgba(255,255,255,.8) inset;padding:22px 34px 28px}
+.calhome .howcard .sh{margin:0 0 18px}
+.how5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.how5 li{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 8px}
+.how5 li + li::before{content:"";position:absolute;left:-7px;top:44px;width:14px;height:14px;border-top:1.5px solid #B9AE9C;border-right:1.5px solid #B9AE9C;transform:rotate(45deg)}
+.how5 .ico{width:96px;height:96px}
+.how5 .ico img{width:100%;height:100%;user-select:none}
+.how5 .lb{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:900;letter-spacing:.14em;line-height:1;white-space:nowrap}
+.how5 .lb i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--red);color:var(--red);font-style:normal;font-size:17px;font-weight:700;letter-spacing:0;line-height:1;padding-top:6px}  /* Old Standard 數字字身偏高，往下補 3px 讓數字墨色中心對齊圓心與字 */
+.how5 .lb span{display:block;padding-top:1px}
+.divider{border:0;border-top:1px solid var(--line);margin:30px 0 26px}
+.calhome .months{grid-template-columns:repeat(4,1fr);gap:18px}
+.calhome .mcard{height:190px}
+.calhome .mcard.soon .ct{justify-content:flex-start}
+/* 月份頁、素材頁：該月封面水彩放大、淡淡固定在整頁後面 */
+.pagebg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pagebg img{position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none;object-fit:cover;opacity:.2;filter:saturate(.8) blur(1px)}
+.pagebg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(244,239,230,.35),rgba(244,239,230,.75) 70%)}
+.calmonth{padding-top:6px}
+.calmonth .sh{margin:34px 0 20px}
+.calmonth .calbg{background:rgba(252,250,245,.94)}
+.calmonth .wk{height:108px}
+.calmonth .wk .d b{font-size:34px}
+.calmonth .wk .d i{font-size:14px;margin-top:6px}
+/* 這一週的地方：每列和左邊週列同高對齊；素材收在固定圖框裡 */
+.calmonth .mh-r{padding:0 6px 12px}
+.calmonth .wkbtn{position:relative;height:96px;margin:6px 0;padding:0 18px 0 0;gap:12px;border-radius:18px;background:rgba(252,250,245,.9);border:0;box-shadow:0 8px 20px -12px rgba(60,50,30,.3);overflow:visible;transition:box-shadow .15s}
+.calmonth .wkbtn:hover{box-shadow:var(--lift)}
+.calmonth .wkbtn .pc{position:relative;width:168px;height:100px;flex:none;align-self:flex-end;margin-bottom:8px;display:flex;align-items:flex-end;justify-content:center;padding:0 8px;background:none;overflow:visible}
+.calmonth .wkbtn .pc img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform:none;filter:drop-shadow(0 6px 6px rgba(60,50,30,.25))}
+.calmonth .wkbtn .nm small{display:flex;align-items:baseline;gap:12px;font-size:16px;letter-spacing:.2em}
+.calmonth .wkbtn .nm small i{font-style:normal;font-size:16px;color:var(--muted);letter-spacing:.02em}
+.calmonth .wkbtn .nm b{font-size:25px;margin-top:6px}
+.wkbtn .arr{display:inline-flex;color:var(--ink);opacity:.55}
+.wkbtn .arr svg.i{width:22px;height:22px}
+/* 素材頁：頂部精簡，去背素材直接放在頁面上 */
+.phero.slim{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:44px;margin-top:20px;align-items:end}
+.phero.slim .pimg{height:250px;display:flex;align-items:flex-end;justify-content:center}
+.phero.slim .pimg img{max-width:100%;max-height:100%;object-fit:contain}
+.phero.slim h1{font-size:44px;margin:4px 0 14px}
+.phero.slim p{font-size:19px;line-height:1.85;margin:0}
+.calpiece .sh{margin:30px 0 18px}
+.calpiece .style .box{aspect-ratio:4/3;background:rgba(252,250,245,.94)}
+body.theme-cal{--zh:"SiteSerifTC","GenRyuMin2 TC","源流明體","Noto Serif TC","Songti TC","PMingLiU",serif;--num:"Old Standard TT","Times New Roman",serif}
+@media (max-width:900px){
+  .calhero{height:230px} .calhero h1{font-size:34px;white-space:normal} .calhero .hero-img{width:62%;right:1%} .howcard{padding:18px 18px 22px}
+  .calhome .months{grid-template-columns:repeat(3,1fr)}
+  .how5 .ico{width:72px;height:72px} .how5 .lb{font-size:18px;letter-spacing:.06em;gap:6px} .how5 .lb i{width:24px;height:24px;font-size:14px} .how5 li + li::before{top:32px}
+  .calmonth .wk .d b{font-size:28px}
+  .calmonth .wkbtn{flex-direction:row;height:92px;padding:0 10px 0 8px;gap:10px} .calmonth .wkbtn .pc{width:100px;height:100px}
+  .calmonth .wkbtn .nm{text-align:left} .calmonth .wkbtn .nm small{display:flex} .calmonth .wkbtn .nm small i{display:none} .calmonth .wkbtn .nm b{font-size:19px}
+  .phero.slim{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px} .phero.slim .pimg{height:200px} .phero.slim h1{font-size:36px}
+}
+@media (max-width:600px){
+  .calhero{height:auto;padding-bottom:200px} .calhero .wrap{padding-top:28px;padding-bottom:10px} .calhero h1{font-size:28px}
+  .calhero::before{background:linear-gradient(180deg,rgba(244,239,230,.95) 0,rgba(244,239,230,.6) 45%,rgba(244,239,230,0) 70%)} .calhero .hero-img{width:94%;height:190px;top:auto;bottom:2%} .howcard{margin-top:-30px}
+  .how5{grid-template-columns:repeat(3,1fr);row-gap:16px} .how5 li + li::before{display:none}
+  .calhome .months{grid-template-columns:1fr 1fr}
+  .phero.slim{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -420,16 +745,20 @@ dialog::backdrop{background:rgba(22,35,42,.5)}
 /* =====================================================================
    二、網站本體
    路由：#/ 總覽
-        #/cal 城市日曆：一年十二個月　#/cal/<月份 id，如 taipei> 月份頁
+        #/cal 立體城市著色週曆：產品首頁（五步教學＋三個月）　#/cal/<月份 id：taipei|xinbei|keelung> 月份頁
+        #/cal/<月份 id>/<cover|w1..w4> 每件素材；台北舊網址 #/cal/<cover|w1..w4> 仍有效
         #/cal/<cover|w1..w4> 每件素材（QR 連到這裡，舊網址保留）
-        #/scenic 畫臺灣地圖　#/scenic/list 景點清單　#/scenic/<編號> 景點（QR 連到這裡）
-   每頁只有一個返回（頂部列左邊）；產品首頁沒有返回，頁尾右下角有「作品總覽」。
+        旅行臺灣：#/travel 首頁（#/travel/themes＝捲到主題區）　#/travel/start 開盒指南　#/travel/tools 畫具的故事
+                  #/scenic 風景篇主題頁（四片）　#/scenic/p1~p4 單片頁　#/scenic/<1~25> 景點（/visit＝直接開「去現場」）
+                  #/scenic/list 全部地方　#/scenic/finish 拼起來・擺出來
+   週曆與旅行臺灣：頂部是可點的路徑（週曆不加「下一步」，月份卡、週卡就是往下一層的入口）；「作品總覽」只在週曆產品首頁左上角。
    ===================================================================== */
 if (!window.SHELL) (function(){
 const $ = s => document.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const C = window.CALENDAR, S = window.SCENIC, CM = window.CAL_COMMENTS || {};
+const CAL = window.CALENDAR, S = window.SCENIC, CM = window.CAL_COMMENTS || {};
+let C = CAL.months[0];   // 目前這個月（路由時設定）
 
 /* 圖示（線條） */
 const IC = {
@@ -453,7 +782,7 @@ const bar = (left, center, right) => `<header class="bar"><div class="wrap"><div
 const back = (href, label) => `<a class="back" href="${href}">${ic("back")}${label}</a>`;
 const go = () => `<span class="go" aria-hidden="true">${ic("next")}</span>`;
 const sec = (n, title, right) => `<div class="sh">${n ? `<span class="n">${n}</span>` : ""}<h2>${title}</h2><span class="sp"></span>${right||""}</div>`;
-const foot = (left, hub) => `<footer class="foot-bar"><span>${left}</span>${hub === false ? "" : `<a class="btn" href="#/">作品總覽${ic("next")}</a>`}</footer>`;
+const foot = () => "";   // 12-09 CEO：全站頁尾說明小字拿掉，整條不要
 // 小城市：六角底座上由後往前疊素材（封面群山在最後面）
 const city = () => {
   const P = Object.fromEntries(C.pieces.map(p => [p.id, p]));
@@ -467,103 +796,91 @@ const stand = () => `<div class="stand"><span class="rod"></span><div class="she
 
 /* ---------- 總覽 ---------- */
 function viewHub(){
+  const M0 = CAL.months[0];
   return bar("", "兩件作品", "") + `<main class="wrap">
     <div class="posters">
       <a class="poster cal lift" href="#/cal">
-        <div class="stage"><span class="floor"></span>${pending()}</div>
-        <div class="cap"><div><span class="no">01</span><h2>城市日曆</h2><p>每個月一座城市</p></div>${go()}</div>
+        <div class="stage desk"><img class="wash" src="${(CAL.months.find(m => m.id === "keelung") || M0).cover.img}" alt="">${M0.product ? `<img class="photo-real" src="${M0.product}" alt="${CAL.title}成品：日曆架與六角底座上的台北小城市">` : ""}</div>
+        <div class="cap"><div><span class="pno">01</span><h2>${CAL.title}</h2><p>每個月一座城市</p></div>${go()}</div>
       </a>
-      <a class="poster sc lift" href="#/scenic">
-        <div class="stage"><div class="mapsheet"><img src="img/scenic/map.jpg" alt="畫臺灣風景篇著色畫稿"></div></div>
-        <div class="cap"><div><span class="no">02</span><h2>畫臺灣</h2><p>風景篇・<span class="num">25</span> 個地方</p></div>${go()}</div>
+      <a class="poster sc lift" href="#/travel">
+        <div class="stage desk"><img class="wash" src="img/scenic/hero-color.webp" alt=""><div class="mapsheet"><img src="img/scenic/map.jpg" alt="旅行臺灣風景篇著色畫稿"></div></div>
+        <div class="cap"><div><span class="pno">02</span><h2>旅行臺灣</h2><p>風景篇・<span class="num">25</span> 個地方</p></div>${go()}</div>
       </a>
     </div>
-  </main>` + foot("作品展示（原型）　2026.12", false);
+  </main>`;
 }
 
-/* ---------- 城市日曆 ---------- */
-const calHome = "#/cal", monthHref = `#/cal/${C.id}`;
-// 第 1 層：一年十二個月
+/* ---------- 立體城市著色週曆 ---------- */
+const calHome = "#/cal", monthHref = () => `#/cal/${C.id}`;
+// 週曆頂部列：只有「‹」回上一層（在 #/cal 時回 #/）＋固定標題，不顯示路徑
+const pageBg = () => `<div class="pagebg" aria-hidden="true"><img src="${C.cover.img}" alt=""></div>`;
+const calBar = up => `<header class="bar tbar"><div class="wrap"><nav class="crumbs" aria-label="目前位置"><a class="up" href="${up}" aria-label="${up === "#/" ? "回作品總覽" : "回上一層"}">${ic("back")}</a><span class="ctitle">${CAL.title}</span></nav></div></header>`;
+// 第 1 層：產品首頁＝五步教學（一條矮的橫排）＋十二個月
 function viewYear(){
-  const ms = C.months || [];
-  const first = ms[0], last = ms[ms.length-1];
-  return bar(`<a class="ident" href="#/cal">城市日曆</a>`, "", "") + `<main class="wrap">
-    <div class="yhead"><div><h1>一個月，一座城市</h1><p>民國 <span class="num">${first.y}</span> 年 <span class="num">${first.m}</span> 月 — <span class="num">${last.y}</span> 年 <span class="num">${last.m}</span> 月</p></div></div>
-    <div class="months">${ms.map((m, k) => {
-      const yr = (k === 0 || m.y !== ms[k-1].y) ? `<i>${m.y}年</i>` : "";
+  const st = CAL.steps || [];
+  // 十二格：116 年 2 月起；有資料的月份可點，其他是「準備中」佔位
+  const s0 = CAL.months[0], slots = [];
+  for (let k = 0; k < 12; k++) { const m0 = s0.m - 1 + k, y = s0.y + Math.floor(m0 / 12), m = m0 % 12 + 1;
+    slots.push(CAL.months.find(x => x.y === y && x.m === m) || {y, m}); }
+  return calBar("#/") + `
+  <section class="calhero"><img class="wash" src="${CAL.months[0].cover.img}" alt=""><!-- 產品照暫時拿掉（CEO 12-10）；要放回：<img class="hero-img" src="${CAL.hero}" alt=""> -->
+    <div class="wrap"><h1>每個月，收藏你的立體小城市</h1></div></section>
+  <main class="wrap calhome">
+    <section class="howcard">${sec("", "如何製作")}
+    <ol class="how5">${st.map((s, k) => `<li><span class="ico"><img src="${s.img}" alt="" draggable="false"></span><span class="lb"><i class="num">${k+1}</i><span>${s.name}</span></span></li>`).join("")}</ol></section>
+    <hr class="divider">
+    <div class="months" id="months">${slots.map((m, k) => {
+      const yr = (k === 0 || m.y !== slots[k-1].y) ? `<i>${m.y}年</i>` : "";
       const top = `<span class="mn">${m.m}<small>月</small>${yr}</span>`;
-      return m.ready
-        ? `<a class="mcard ready lift" href="#/cal/${m.id}"><img src="${C.cover.img}" alt="">${top}<span class="ct"><b>${m.city}</b>${go()}</span></a>`
-        : `<div class="mcard soon" aria-disabled="true">${top}<span class="ct"><b>${m.city}</b><span class="soon-tag">準備中</span></span></div>`;
+      return m.id
+        ? `<a class="mcard ready lift" href="#/cal/${m.id}"><img src="${m.cover.img}" alt="">${top}<span class="ct"><b>${m.city}</b>${go()}</span></a>`
+        : `<div class="mcard soon" aria-disabled="true">${top}<span class="ct"><span class="soon-tag">準備中</span></span></div>`;
     }).join("")}</div>
-  </main>` + foot("城市名稱除二月外為暫定");
+  </main>`;
 }
 
-// 第 2 層：月份頁（台北・二月）
+// 第 2 層：月份頁
 const WD = ["日","一","二","三","四","五","六"];
-function dateRange(p){ if (!p.days) return "整個月"; const a = p.days[0][0], b = p.days[6][0]; return (a > b ? "1/" + a : "2/" + a) + " – 2/" + b; }
+function dateRange(p){ if (!p.days) return "整個月"; const a = p.days[0][0], b = p.days[6][0]; return (a > b ? (C.m - 1) + "/" + a : C.m + "/" + a) + " – " + C.m + "/" + b; }
 function viewMonth(){
   const weeks = C.pieces.filter(p => p.days);
-  return bar(back(calHome, "十二個月"), `${C.month}・${C.city}`, "") + `<main class="wrap">
-    <section class="stage mstage" id="mstage">
-      <span class="floor"></span>
-      <div class="title"><span>${C.year}・${C.month}</span><h1>${C.city}</h1></div>
-      ${pending()}
-    </section>
+  // 背景：該月封面水彩放大、淡淡的固定在整頁後面
+  return calBar(calHome) + pageBg() + `
+  <main class="wrap calmonth">
     ${sec("", C.month)}
     <div class="mgrid">
       <span class="calbg" style="grid-row:1/${weeks.length+2}"></span>
       <div class="mh" style="grid-row:1">${WD.map((w,k) => `<span class="${k===0?"sun":""}">${w}</span>`).join("")}</div><span class="mh-r" style="grid-row:1">這一週的地方</span>
       ${weeks.map((p,k) => `
       <div class="wk" style="grid-row:${k+2}">${p.days.map(d => `<span class="d ${d[1]}"><b>${d[0]}</b><i>${d[2]||""}</i></span>`).join("")}</div>
-      <a class="wkbtn" style="grid-row:${k+2}" href="#/cal/${p.id}"><span class="pc"><img class="sticker" src="${p.cut}" alt=""></span><span class="nm"><small>${p.label}</small><b>${p.name}</b></span>${go()}</a>`).join("")}
+      <a class="wkbtn" style="grid-row:${k+2}" href="#/cal/${C.id}/${p.id}"><span class="pc"><img class="sticker" src="${p.cut}" alt=""></span><span class="nm"><small>${p.label}<i class="num">${dateRange(p)}</i></small><b>${p.name}</b></span><span class="arr" aria-hidden="true">${ic("next")}</span></a>`).join("")}
     </div>
-    ${sec("", "使用方式")}
-    <ol class="usage">
-      <li><span class="k">1</span><span class="ic">${weeks[0] ? `<img src="${weeks[0].img}" alt="" style="border-radius:6px;box-shadow:var(--lift)">` : ""}</span><div><b>翻開這一週</b><span>一週一頁</span></div></li>
-      <li><span class="k">2</span><span class="ic">${weeks[1] ? `<img class="sticker" src="${weeks[1].cut}" alt="">` : ""}</span><div><b>割下素材</b><span>沿著切割線取下</span></div></li>
-      <li><span class="k">3</span><span class="ic"><span class="mini-hex"></span></span><div><b>插上底座</b><span>插進六角底座</span></div></li>
-    </ol>
-  </main>` + foot(`${C.city}・${C.month}　介紹文為暫定稿`);
-}
-// 有成品照就換上
-function tryProduct(){
-  if (!C.product) return;
-  const im = new Image(); im.className = "photo-real"; im.alt = `${C.city}${C.month}日曆成品`;
-  im.onload = () => { const st = $("#mstage"); if (!st) return; st.querySelectorAll(".pending,.floor").forEach(e => e.remove());
-    st.classList.add("has-photo"); st.prepend(im);
-    st.insertAdjacentHTML("beforeend", `<p class="lede">日曆掛在日曆座上，<br>割下的素材插進六角底座，<br>一個月拼出一座小城市</p>`); };
-  im.src = C.product;
-}
-// 總覽：城市日曆海報有成品照就換上
-function tryHub(){
-  if (!C.hubPhoto) return;
-  const im = new Image(); im.className = "photo-real"; im.alt = "城市日曆成品：六角底座上的台北小城市";
-  im.onload = () => { const st = document.querySelector(".poster.cal .stage"); if (!st) return; st.querySelectorAll(".pending,.floor").forEach(e => e.remove());
-    st.classList.add("has-photo"); st.prepend(im); st.insertAdjacentHTML("beforeend", ``); };
-  im.src = C.hubPhoto;
+  </main>`;
 }
 
 // 第 3 層：每件素材（封面與四週同一個模板）
 function viewPiece(id){
   const p = C.pieces.find(x => x.id === id); if (!p) return null;
-  const posts = CM[p.id] || [];
-  const styles = [1,2,3,4].map(k => `img/cal/styles/${p.id}-${k}.jpg`);
+  // 留言與上色範例：台北沿用舊的鍵（w1…），其他城市用「城市id/件」
+  const key = C.id === "taipei" ? p.id : `${C.id}/${p.id}`;
+  const posts = CM[key] || [];
+  const styles = [1,2,3,4].map(k => `img/cal/styles/${key.replace("/", "-")}-${k}.jpg`);
   const tile = (src, k) => k === 0
-    ? `<figure class="style" data-try="${src}"><div class="box"><img class="sticker" src="${p.cut}" alt="${esc(p.name)}上色範例"></div><figcaption><span class="num">${k+1}</span>範例</figcaption></figure>`
-    : `<figure class="style wait" data-try="${src}"><div class="box"><img src="${p.cut}" alt=""><span>範例準備中</span></div><figcaption><span class="num">${k+1}</span>範例</figcaption></figure>`;
-  return bar(back(monthHref, `回到${C.month}`), `${p.label}・${p.name}`, "") + `<main class="wrap">
-    <section class="phero">
-      <div class="stage"><span class="floor"></span><img class="sticker" src="${p.cut}" alt="${esc(p.name)}上色素材"></div>
+    ? `<figure class="style" data-try="${src}"><div class="box"><img class="sticker" src="${p.cut}" alt="${esc(p.name)}上色範例"></div></figure>`
+    : `<figure class="style wait" data-try="${src}"><div class="box"><img src="${p.cut}" alt=""><span>範例準備中</span></div></figure>`;
+  return calBar(monthHref()) + pageBg() + `<main class="wrap calpiece">
+    <section class="phero slim">
+      <div class="pimg"><img class="sticker" src="${p.cut}" alt="${esc(p.name)}上色素材"></div>
       <div>
         <div class="kick"><span>${p.label}</span><span class="num">${dateRange(p)}</span></div>
         <h1>${p.name}</h1>
         ${p.text.map(t => `<p>${t}</p>`).join("")}
       </div>
     </section>
-    ${sec("01", "怎麼上色")}
+    ${sec("", "上色範例")}
     <div class="styles">${styles.map(tile).join("")}</div>
-    ${sec("02", "留言板", posts.length ? `<button class="btn primary" type="button" data-write>${ic("write")}我要留言</button>` : "")}
+    ${sec("", "留言板", posts.length ? `<button class="btn primary" type="button" data-write>${ic("write")}我要留言</button>` : "")}
     ${posts.length ? `<div class="posts">${posts.map(post).join("")}</div>`
       : `<div class="empty"><div class="ghost"><img class="sticker" src="${p.cut}" alt=""></div>
           <div><h3>還沒有人留言</h3><p>去過的、想去的，都來說說你對${esc(p.name)}的印象。</p><button class="btn primary" type="button" data-write>${ic("write")}我要留言</button></div></div>`}
@@ -574,7 +891,7 @@ function viewPiece(id){
     <div class="row"><button class="chip" type="button">加一張照片</button><button class="chip" type="button">用說的（錄音）</button></div>
     <p class="demo" hidden>這是示範網站，留言不會真的送出。</p>
     <div class="row"><button class="btn primary" type="button" data-send>送出</button><button class="btn" value="close">取消</button></div>
-  </form></dialog>` + foot(`${C.city}・${C.month}　留言為示範內容；照片來自 Wikimedia Commons，依各照片授權標示`);
+  </form></dialog>` + foot(posts.length ? `${C.city}・${C.month}　留言為示範內容；照片來自 Wikimedia Commons，依各照片授權標示` : `${C.city}・${C.month}`, false);
 }
 // 上色範例：img/cal/styles/<id>-<1~4>.jpg 有檔案就換上
 function tryStyles(){
@@ -595,42 +912,189 @@ function post(c){
   </article>`;
 }
 
-/* ---------- 畫臺灣（隊友的作品，內容照隊友原型，換成同一套風格） ---------- */
+/* ---------- 旅行臺灣（隊友的作品；2026-12-09 依隊友《旅行臺灣網站改版說明・風景篇》改版） ----------
+   主線：首頁 #/travel → 主題頁 #/scenic → 單片頁 #/scenic/p1~p4 → 景點頁 #/scenic/<編號>
+   支線：開盒指南 #/travel/start、畫具的故事 #/travel/tools、拼起來・擺出來 #/scenic/finish；全部地方 #/scenic/list
+   導覽規則：頂部是可點的路徑（沒有單一返回鍵）、每頁底有「下一步」、不用彈窗、畫好進度存在這台裝置。 */
+const SP = window.SCENIC_PIECES || [];
 const REGIONS = ["北部","中部","南部","東部","離島"];
 const STATUS = {open:"可以去",partial:"部分開放",closed:"暫時不能去",season:"花季已過"};
 const PHOTO_QUERY = window.SCENIC_PHOTO_QUERY || {}, PHOTO_EXCLUDE = [], PHOTO_CREDITS = {};
 const WAYS = {draw:"在家畫", visit:"去現場", learn:"認識它"};
-let lastScenic = "#/scenic", filter = "全部";
+let filter = "全部", picked = null;
 const badge = d => `<span class="badge ${d.status}">${STATUS[d.status]}</span>`;
+const spot = n => S.find(x => x.n === n);
+const pieceById = id => SP.find(p => p.id === id);
+const pieceOf = n => { const d = spot(n); return d && SP.find(p => p.no === d.piece); };
+const shortName = s => s.replace(/（.*?）/g, "");
+const tinyName = s => shortName(s).split("＋")[0];  // 主題頁小卡用的短名
 
-function viewScenicMap(){
-  return bar(`<a class="ident" href="#/scenic">畫臺灣</a>`, "", `<a class="btn" href="#/scenic/list">${ic("list")}景點清單</a>`) + `<main class="wrap">
-    <div class="maphead"><div><h1>點數字，看那個地方</h1><p>畫裡的臺灣是橫躺的：左邊是北部，上面是東部。</p></div>
-      <button class="btn" type="button" id="zoomBtn">${ic("zoom")}放大地圖</button></div>
-    <div class="paperstack"><div class="mapwrap"><div class="map" id="map"><img src="img/scenic/map.jpg" alt="臺灣風景篇著色畫稿，上面有 25 個景點的編號" width="2000" height="1413">
-      ${S.map(d => d.pts.map(([x,y]) => `<a class="dot" href="#/scenic/${d.n}" style="left:${x}%;top:${y}%" aria-label="${d.n} 號，${esc(d.name)}">${d.n}</a>`).join("")).join("")}
-    </div></div></div>
-  </main>` + foot("畫臺灣・風景篇　資料查證 2026.11.25");
+/* 畫好進度：存在這台裝置（localStorage） */
+const DONE_KEY = "travel.scenic.done", LAST_KEY = "travel.scenic.last";
+function getDone(){ try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]")); } catch(e) { return new Set(); } }
+function setDone(n, on){
+  const s = getDone(); on ? s.add(n) : s.delete(n);
+  try { localStorage.setItem(DONE_KEY, JSON.stringify([...s])); const p = pieceOf(n); if (p) localStorage.setItem(LAST_KEY, p.id); } catch(e) {}
 }
-function viewScenicList(){
-  const list = S.filter(d => filter === "全部" || d.region === filter);
-  return bar(back("#/scenic", "回到地圖"), `<span class="num">${S.length}</span> 個地方`, "") + `<main class="wrap">
-    <div class="seg filters" id="filters" role="group" aria-label="依地區">${["全部",...REGIONS].map(r => `<button type="button" data-r="${r}" aria-pressed="${r===filter}">${r}</button>`).join("")}</div>
-    <ul class="grid">${list.map(d => `
-      <li><a class="scard lift" href="#/scenic/${d.n}">
-        <div class="thumb" data-n="${d.n}"><span class="ph" aria-hidden="true">${two(d.n)}</span><span class="no">${d.n}</span>${d.status !== "open" ? badge(d) : ""}</div>
-        <div class="row"><b>${d.name}</b>${go()}</div>
-      </a></li>`).join("")}</ul>
-  </main>` + foot("畫臺灣・風景篇　照片 Wikimedia Commons（依各照片授權標示）");
+const doneIn = p => { const s = getDone(); return p.spots.filter(n => s.has(n)).length; };
+const progText = key => { if (key === "all") return `已畫好 ${getDone().size}／${S.length} 個地方`;
+  const p = pieceById(key); return p ? `已畫好 ${doneIn(p)}／${p.spots.length}` : ""; };
+const prog = (key, cls) => `<span class="${cls||"prog"}" data-prog="${key}">${progText(key)}</span>`;
+function refreshProgress(){
+  const s = getDone();
+  document.querySelectorAll("[data-prog]").forEach(e => e.textContent = progText(e.dataset.prog));
+  document.querySelectorAll("[data-done]").forEach(b => { const on = s.has(+b.dataset.done); b.setAttribute("aria-pressed", on);
+    const t = b.querySelector(".t"); if (t) t.textContent = on ? (b.dataset.on || "畫好了") : (b.dataset.off || "畫好了"); });
+  document.querySelectorAll(".tdot[data-n]").forEach(d => d.classList.toggle("done", s.has(+d.dataset.n)));
 }
+
+/* 頂部列：可點的路徑（最後一層是目前這頁，不可點） */
+// 最左邊「‹」＝回上一層（在產品首頁時回作品總覽 #/）
+const crumbs = (items, right) => `<header class="bar tbar"><div class="wrap"><nav class="crumbs" aria-label="目前位置"><a class="up" href="${items.length > 1 ? items[items.length-2][1] : "#/"}" aria-label="${items.length > 1 ? "回上一層" : "回作品總覽"}">${ic("back")}</a>${items.map((it, k) =>
+  (k ? `<span class="sep" aria-hidden="true">›</span>` : "") + (it[1] && k < items.length - 1 ? `<a href="${it[1]}">${it[0]}</a>` : `<span class="cur" aria-current="page">${it[0]}</span>`)).join("")}</nav>${right ? `<div class="r">${right}</div>` : ""}</div></header>`;
+const C0 = ["旅行臺灣", "#/travel"], C1 = ["風景篇", "#/scenic"];
+const nextStep = (label, href, sub) => `<div class="nextstep">${sub || ""}<a class="btn primary big" href="${href}">${label}${ic("next")}</a></div>`;
+const tfoot = () => "";
+const wait = (text, cls) => `<div class="tph ${cls||""}"><span>${text}</span></div>`;
+
+/* 一片：線稿＋沿外形的虛線（SVG）＋景點圓點（只有選中／單片頁才顯示） */
+function pieceDots(p, only){  // only＝小縮圖只標一個點（用 span，避免連結裡又有連結）
+  const [x0,y0,x1,y1] = p.box, s = getDone();
+  return p.spots.filter(n => !only || n === only).map(n => { const d = spot(n);
+    return d.pts.map(([x,y]) => { const pos = `style="left:${((x-x0)/(x1-x0)*100).toFixed(2)}%;top:${((y-y0)/(y1-y0)*100).toFixed(2)}%"`;
+      return only ? `<span class="tdot" ${pos} aria-hidden="true">${n}</span>`
+        : `<a class="tdot${s.has(n)?" done":""}" data-n="${n}" href="#/scenic/${n}" ${pos} aria-label="${n} 號，${esc(d.name)}">${n}</a>`; }).join(""); }).join("");
+}
+const pieceArt = (p, extra) => `<img src="${p.img}" alt="${esc(p.name)}線稿" draggable="false">
+  <svg viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="none" aria-hidden="true"><path d="${p.outline}"/></svg>${extra||""}`;
+// 小縮圖（可標出一個景點的位置）
+const pieceMini = (p, mark, cls) => `<span class="pmini ${cls||""}" style="aspect-ratio:${p.w}/${p.h}">${pieceArt(p, mark ? `<span class="dots">${pieceDots(p, mark)}</span>` : "")}</span>`;
+// 換一片：四片小縮圖一列，目前這片亮起來
+const switcher = cur => `${sec("", "換一片")}<nav class="switch" aria-label="換一片">${SP.map(p => `<a class="${p.id===cur?"on":""}" href="#/scenic/${p.id}"${p.id===cur?' aria-current="page"':""}>${pieceMini(p)}<b>${p.name}</b><small>${p.counties}</small></a>`).join("")}</nav>`;
+
+/* 4-1 首頁 */
+function viewTravel(){
+  const s = getDone();
+  let resume = "";
+  if (s.size) {
+    let p = pieceById(localStorage.getItem(LAST_KEY) || "");
+    if (!p) p = pieceOf(Math.max(...s));
+    if (p) resume = `<a class="resume lift" href="#/scenic/${p.id}"><span>上次畫到：<b>${p.name}</b>（${doneIn(p)}／${p.spots.length}）</span><span class="r">接著畫${ic("next")}</span></a>`;
+  }
+  return crumbs([["旅行臺灣"]]) + `
+  <section class="thero"><img src="img/scenic/hero-color.webp" alt="上了顏色的臺灣地圖">
+    <div class="wrap"><div class="tcopy"><h1>一片片畫，<br>拼出您的臺灣</h1>
+      <p>四片畫稿逐步拼成臺灣，畫過的地方，也成了下一次旅遊的目的地。</p>
+      <p class="sm">不用一次畫完，一次一片，照自己的步調。</p></div></div></section>
+  <main class="wrap">
+    ${resume}
+    <div class="paths">
+      <a class="path lift" href="#/travel/start"><b>第一次打開盒子</b><span>看看盒子裡有什麼、怎麼開始</span>${go()}</a>
+      <button class="path lift" type="button" data-scroll="themes"><b>開始畫</b><span>選一個主題</span>${go()}</button>
+      <a class="path lift" href="#/scenic/finish"><b>畫完了，要拼起來</b><span>黏貼和擺放</span>${go()}</a>
+    </div>
+    <div id="themes">${sec("", "選一個主題")}</div>
+    <div class="themes">
+      <a class="theme lift" href="#/scenic"><span class="tart">${SP.map(p => `<span class="tp" style="left:${p.box[0]}%;top:${p.box[1]}%;width:${p.box[2]-p.box[0]}%;height:${p.box[3]-p.box[1]}%"><img src="${p.img}" alt=""></span>`).join("")}</span>
+        <span class="tx"><b>風景篇</b><span>山海與聚落，畫出各地生活。</span><small>${S.length} 個地方・${SP.length} 片</small></span>${go()}</a>
+      <div class="theme soon" aria-disabled="true"><span class="tart">${wait("準備中")}</span><span class="tx"><b>動物篇</b><span>從姿態與特徵，認識島上鄰居。</span><small class="soon-tag">準備中</small></span></div>
+      <div class="theme soon" aria-disabled="true"><span class="tart">${wait("準備中")}</span><span class="tx"><b>物產篇</b><span>畫下地方物產，認識季節與風土。</span><small class="soon-tag">準備中</small></span></div>
+    </div>
+    ${sec("", "你的畫具也來自臺灣")}
+    <a class="toolsband lift" href="#/travel/tools">${wait("畫具照片準備中")}<span class="tx"><b>你的畫具上，有宜蘭的龜山島和澎湖的雙心石滬。</b></span>${go()}</a>
+  </main>` + tfoot(true);
+}
+
+/* 4-2 開盒指南 */
+function viewStart(){
+  const steps = [
+    ["開蓋，找到指南", "先抽出操作指南。"],
+    ["取出信封，選一個主題", "其他信封先放回盒子。"],
+    ["移開底板，取出畫具", "底板先平放在旁邊。"],
+    ["打開信封，一片一片上色", "先試排方向，再分片畫，畫完放乾。", ["看四片怎麼畫", "#/scenic"]],
+    ["展開底板，對位黏貼", "對準虛線，要立起來的景物不要黏。", ["看黏貼方法", "#/scenic/finish"]],
+    ["立起景物，攤開展示", "膠乾後，托住底板再移動。"]
+  ];
+  return crumbs([C0, ["開盒指南"]]) + `<main class="wrap">
+    <div class="thead"><div><h1>從開盒到展示</h1></div></div>
+    <ul class="inbox"><li>畫稿 <b>12</b> 片</li><li>主題信封 <b>3</b> 份</li><li>A3 折疊底板 <b>3</b> 張</li><li>調色盤／水盆組 <b>1</b> 組</li><li>操作指南 <b>1</b> 張</li></ul>
+    <p class="muted">請自備：水彩顏料、畫筆、清水、黏著用品。</p>
+    <ol class="steps">${steps.map((s, k) => `<li>${wait("示意圖準備中")}<div><span class="k">${k+1}</span><h3>${s[0]}</h3><p>${s[1]}</p>${s[2] ? `<a class="btn" href="${s[2][1]}">${s[2][0]}${ic("next")}</a>` : ""}</div></li>`).join("")}</ol>
+    ${nextStep("選一個主題開始", "#/travel/themes")}
+  </main>` + tfoot();
+}
+
+/* 4-3 主題頁：四片臺灣 */
+function sideCard(p){
+  if (!p) return "";
+  return `<div class="side"><h2>${p.name}</h2><p class="cty">${p.counties}</p>
+    <h3>這一片有 ${p.spots.length} 個地方</h3>
+    <ul class="slist">${p.spots.map(n => `<li><a href="#/scenic/${n}"><span class="no">${n}</span>${tinyName(spot(n).name)}</a></li>`).join("")}</ul>
+    ${prog(p.id, "prog strong")}
+    <a class="btn primary big" href="#/scenic/${p.id}">進入這一片${ic("next")}</a>
+    <p class="note">再點一次這一片，也可以進入</p></div>`;
+}
+const GAP = {p1:[-6,-6], p2:[6,-6], p3:[-6,6], p4:[6,6]};  // 片和片之間約 12px 的縫
+function viewScenic(){
+  picked = null;
+  return crumbs([C0, ["風景篇"]]) + `<main class="wrap">
+    <div class="thead"><div><h1>風景篇<small>山海與聚落，畫出各地生活。</small></h1>
+      <p class="hint">拿起手上的畫稿，看形狀和哪一片一樣，就點那一片。</p></div>${prog("all", "pill")}</div>
+    <div class="pick">
+      <div class="board" id="board">${SP.map(p => `<div class="tpc" data-p="${p.id}" style="left:${p.box[0]}%;top:${p.box[1]}%;width:${p.box[2]-p.box[0]}%;height:${p.box[3]-p.box[1]}%;--gx:${GAP[p.id][0]}px;--gy:${GAP[p.id][1]}px">${pieceArt(p, `<span class="dots">${pieceDots(p)}</span>`)}</div>`).join("")}</div>
+      <div id="side">${sideCard(null)}</div>
+    </div>
+    ${sec("", "四片清單")}
+    <div class="pcards">${SP.map(p => `<a class="pcard lift" href="#/scenic/${p.id}">${pieceMini(p)}<span class="tx"><b>${p.name}</b><small>${p.counties}</small><span>${p.spots.length} 個地方・${prog(p.id, "")}</span></span>${go()}</a>`).join("")}</div>
+    ${nextStep("四片都畫好了？拼起來", "#/scenic/finish", `<a class="textlink" href="#/scenic/list">看全部 ${S.length} 個地方${ic("next")}</a>`)}
+  </main>` + tfoot();
+}
+function pick(id){
+  picked = id;
+  const b = $("#board"); if (!b) return;
+  b.classList.toggle("has-pick", !!id);
+  b.querySelectorAll(".tpc").forEach(e => e.classList.toggle("on", e.dataset.p === id));
+  $("#side").innerHTML = sideCard(id ? pieceById(id) : null);
+  if (id && matchMedia("(max-width:900px)").matches) $("#side").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* 4-4 單片頁 */
+function viewPieceScenic(id){
+  const p = pieceById(id); if (!p) return null;
+  const k = SP.indexOf(p), nx = SP[k+1], s = getDone();
+  return crumbs([C0, C1, [p.name]]) + `<main class="wrap">
+    <section class="phead">
+      <div class="pbig" style="aspect-ratio:${p.w}/${p.h}">${pieceArt(p, `<span class="dots">${pieceDots(p)}</span>`)}</div>
+      <div>
+        <h1>${p.name}</h1><p class="cty">${p.counties}</p>
+        ${p.intro ? `<p>${p.intro}</p>` : ""}
+        <p class="cnt">這一片有 ${p.spots.length} 個地方　${prog(p.id, "prog strong")}</p>
+        <p class="remind">一次畫一兩個地方就好，不用一次畫完。</p>
+      </div>
+    </section>
+    ${sec("", "這一片的地方")}
+    <ul class="srows">${p.spots.map(n => { const d = spot(n); return `<li>
+      <a class="srow lift" href="#/scenic/${n}"><span class="thumb" data-n="${n}"><span class="ph" aria-hidden="true">${two(n)}</span></span>
+        <span class="no">${n}</span><span class="tx"><b>${d.name}</b><small>${d.county}</small></span>${badge(d)}</a>
+      <button class="check" type="button" data-done="${n}" aria-pressed="${s.has(n)}" aria-label="${esc(d.name)}畫好了"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t">畫好了</span></button></li>`; }).join("")}</ul>
+    ${sec("", "怎麼上色")}
+    <div class="styles tstyles">${[1,2,3].map(j => `<figure class="style wait"><div class="box"><img src="${p.img}" alt=""><span>範例準備中</span></div></figure>`).join("")}</div>
+    ${p.tip ? `<p class="tip">${p.tip}</p>` : ""}
+    ${switcher(p.id)}
+    ${nx ? nextStep(`下一片：${nx.name}`, `#/scenic/${nx.id}`) : nextStep("四片都畫好了？拼起來", "#/scenic/finish")}
+  </main>` + tfoot();
+}
+
+/* 4-5 景點頁（保留原本內容，只加導覽） */
 const field = (d,k,label) => d.f[k] ? `<div class="row"><dt>${label||k}</dt><dd>${d.f[k]}</dd></div>` : "";
 function panelDraw(d){
-  return `<dl class="rows"><div class="row"><dt>影片</dt><dd><div class="vids">` + d.vids.map(v => `
+  const tip = field(d,"配色提示","上色提示");
+  return `<dl class="rows">` + tip + `<div class="row"><dt>影片</dt><dd><div class="vids">` + d.vids.map(v => `
     <a class="vcard" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
       <span class="vthumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" onerror="this.remove()"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span></span>
       <span><span class="vt">${v.t}</span>${v.note ? `<span class="vn">${v.note}</span>` : ""}</span>
       ${go()}
-    </a>`).join("") + `</div></dd></div>` + field(d,"配色提示") + field(d,"照片","照片說明") + `</dl>`;
+    </a>`).join("") + `</div></dd></div>` + field(d,"照片","照片說明") + `</dl>`;
 }
 function panelVisit(d){
   const txt = (d.f["現在能不能去"]||"").replace(/^(<strong>)?(可以去|部分開放|暫時不能去)[。，、]?(<\/strong>)?\s*/, "");
@@ -639,10 +1103,11 @@ function panelVisit(d){
   if (d.status === "closed") return st + `<p style="margin:22px 0 10px"><button class="btn primary" type="button" data-mode="draw" style="min-height:68px;font-size:22px">${ic("draw")}改成在家畫</button></p>`;
   return st + `<dl class="rows">` + field(d,"地點") + field(d,"怎麼去") + field(d,"什麼時候去") + field(d,"寫生建議") + field(d,"長輩注意","長輩要注意") + field(d,"要知道") + `</dl>`;
 }
+const TOOL_SPOTS = [1, 23];
 function viewScenicItem(n){
-  const d = S.find(x => x.n === n); if (!d) return null;
-  const fromList = lastScenic.endsWith("list");
-  return bar(back(lastScenic, fromList ? "回到清單" : "回到地圖"), d.name, "") + `<main class="wrap">
+  const d = spot(n); if (!d) return null;
+  const p = pieceOf(n), i = p.spots.indexOf(n), pv = p.spots[i-1], nx = p.spots[i+1], on = getDone().has(n);
+  return crumbs([C0, C1, [p.name, `#/scenic/${p.id}`], [d.name]]) + `<main class="wrap">
     <section class="shero">
       <div class="gal"><div class="gallery" id="gallery"></div><div class="photo" id="photoEmpty">照片載入中</div>
         <div class="galnav" id="hint" hidden><span id="galCount">1</span>
@@ -651,7 +1116,9 @@ function viewScenicItem(n){
         <span class="bigno">${two(d.n)}</span>
         <h1>${d.name}</h1>
         <div class="meta"><span>${d.county}</span>${badge(d)}</div>
+        <a class="where" href="#/scenic/${p.id}">${pieceMini(p, n)}<span>在<b>${p.name}</b>這一片<small>${prog(p.id, "")}</small></span></a>
         <p class="drawn">${d.f["畫裡是"]}</p>
+        <button class="check big" type="button" data-done="${n}" data-off="我畫好了" data-on="我畫好了" aria-pressed="${on}"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t">我畫好了</span></button>
       </div>
     </section>
     <div class="seg big modes" role="tablist" aria-label="三種看法">
@@ -660,7 +1127,13 @@ function viewScenicItem(n){
     <section class="mode" id="p-draw">${panelDraw(d)}</section>
     <section class="mode" id="p-visit" hidden>${panelVisit(d)}</section>
     <section class="mode" id="p-learn" hidden><dl class="rows">${field(d,"小知識")}</dl></section>
-  </main>` + foot("畫臺灣・風景篇　資料查證 2026.11.25，正式使用前請再確認");
+    ${TOOL_SPOTS.includes(n) ? `<a class="toolsband slim lift" href="#/travel/tools"><span class="tx"><b>你的畫具上也有它</b></span>${go()}</a>` : ""}
+    ${switcher(p.id)}
+    <div class="nextstep two">
+      ${pv ? `<a class="btn" href="#/scenic/${pv}">${ic("back")}上一個地方</a>` : "<span></span>"}
+      ${nx ? `<a class="btn primary big" href="#/scenic/${nx}">下一個地方${ic("next")}</a>` : `<a class="btn primary big" href="#/scenic/${p.id}">回到這一片${ic("next")}</a>`}
+    </div>
+  </main>` + tfoot();
 }
 function selectMode(m){
   ["draw","visit","learn"].forEach(k => { $("#t-"+k).setAttribute("aria-selected", k===m); $("#p-"+k).hidden = k!==m; });
@@ -671,6 +1144,70 @@ function wireGallery(){
   g.addEventListener("scroll", upd, {passive:true});
   new MutationObserver(upd).observe(g, {childList:true});
 }
+
+/* 全部地方（保留） */
+function viewScenicList(){
+  const list = S.filter(d => filter === "全部" || d.region === filter);
+  return crumbs([C0, C1, ["全部地方"]]) + `<main class="wrap">
+    <div class="seg filters" id="filters" role="group" aria-label="依地區">${["全部",...REGIONS].map(r => `<button type="button" data-r="${r}" aria-pressed="${r===filter}">${r}</button>`).join("")}</div>
+    <ul class="grid">${list.map(d => `
+      <li><a class="scard lift" href="#/scenic/${d.n}">
+        <div class="thumb" data-n="${d.n}"><span class="ph" aria-hidden="true">${two(d.n)}</span><span class="no">${d.n}</span>${d.status !== "open" ? badge(d) : ""}</div>
+        <div class="row"><b>${d.name}</b>${go()}</div>
+      </a></li>`).join("")}</ul>
+    ${nextStep("風景篇", "#/scenic")}
+  </main>` + tfoot();
+}
+
+/* 4-6 拼起來・擺出來 */
+const PALE = {p1:"#DCE7F3", p2:"#E6EFDC", p3:"#F4E6D6", p4:"#EDE0EE"};
+function boardDiagram(){
+  // 底板示意：四片照原位置（不留縫），各用一種淡色，外框是淡藍虛線
+  const W = 2576, H = 1820;
+  return `<svg class="diagram" viewBox="-20 -20 ${W+40} ${H+40}" role="img" aria-label="底板示意：四片在底板上的位置">
+    <rect x="-20" y="-20" width="${W+40}" height="${H+40}" rx="30" fill="#fff"/>
+    ${SP.map(p => { const x = p.box[0]/100*W, y = p.box[1]/100*H;
+      return `<path d="${p.outline}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" fill="${PALE[p.id]}" stroke="#96AFD2" stroke-width="5" stroke-dasharray="22 14"/>`; }).join("")}
+  </svg>`;
+}
+function viewFinish(){
+  const open = S.filter(d => d.status === "open");
+  return crumbs([C0, C1, ["拼起來"]]) + `<main class="wrap">
+    <div class="thead"><div><h1>四片都畫好了，拼成臺灣吧</h1></div></div>
+    <ol class="steps">
+      <li>${wait("示意圖準備中")}<div><span class="k">1</span><h3>等顏料完全乾</h3></div></li>
+      <li class="wide">${boardDiagram()}<div><span class="k">2</span><h3>展開底板，看虛線</h3><p>每一片畫稿的形狀，都對得到底板上的一塊輪廓，找到形狀相符的位置放上去。</p></div></li>
+      <li>${wait("示意圖準備中")}<div><span class="k">3</span><h3>只黏「可黏貼區」</h3><p>要立起來的景物（活動片）不要黏。</p></div></li>
+      <li>${wait("示意圖準備中")}<div><span class="k">4</span><h3>立起景物</h3><p>膠乾之前不要移動，移動時托住底板。</p></div></li>
+      <li class="wide"><div class="ph2">${wait("擺放示意照準備中")}${wait("擺放示意照準備中")}</div><div><span class="k">5</span><h3>怎麼擺比較好看</h3>
+        <p>完成大小 42×29.7 公分。</p>
+        <ul class="tips"><li>平放在桌上，或靠牆斜立在書架、櫃子上。</li><li>放在坐著時眼睛看得到的高度。</li><li>光從側面照過來，立起來的景物會有影子，更有立體感。</li><li>不要壓到立起來的景物。</li></ul></div></li>
+    </ol>
+    ${sec("", "擺好之後")}
+    <div class="after">
+      <button class="btn primary" type="button">${ic("page")}拍一張照留念</button>
+      <h3>畫過的地方，也成了下一次旅遊的目的地</h3>
+      <ul class="golist">${open.map(d => `<li><a class="lift" href="#/scenic/${d.n}/visit"><span class="no">${d.n}</span><span class="tx"><b>${d.name}</b><small>${d.county}</small></span>${go()}</a></li>`).join("")}</ul>
+    </div>
+    ${nextStep("換一個主題畫", "#/travel/themes")}
+  </main>` + tfoot();
+}
+
+/* 4-7 畫具的故事 */
+function viewTools(){
+  const tool = (title, n, btn, story) => { const p = pieceOf(n);
+    return `<section class="tool">
+      ${wait("配件照片準備中")}
+      <div class="inpic"><h3>它在你的畫裡</h3>${pieceMini(p, n, "lg")}<a class="btn" href="#/scenic/${n}">${btn}${ic("next")}</a></div>
+      <div class="story"><h2>${title}</h2><p>${story}</p></div></section>`; };
+  return crumbs([C0, ["畫具的故事"]]) + `<main class="wrap">
+    <div class="thead"><div><h1>你的畫具，也來自臺灣</h1></div></div>
+    ${tool("地景調色盤・宜蘭龜山島山形筆架", 1, "看龜山島", "龜山島在宜蘭頭城外海約 10 公里，形狀像一隻浮在海上的烏龜，也是臺灣的活火山。")}
+    ${tool("澎湖七美雙心石滬", 23, "看雙心石滬", "雙心石滬在澎湖七美，是以前的人用石頭在海邊堆成的捕魚陷阱。退潮時，會露出兩顆連在一起的心。")}
+    ${nextStep("開始畫", "#/travel/themes")}
+  </main>` + tfoot();
+}
+
 /* 照片：先找 img/scenic/photos/s<編號>-<1~3>.jpg，沒有就從 Wikimedia Commons 抓（略過有人物的照片） */
 const PEOPLE = /\b(people|person|persons|man|men|woman|women|girl|boy|child|children|kid|tourist|tourists|visitor|visitors|portrait|selfie|family|couple|crowd|elderly|wedding|bride)\b|人物|遊客|老人|阿公|阿嬤|合照|自拍/i;
 const cache = {};
@@ -702,7 +1239,7 @@ function loadPhotos(n){
     im.onload = () => { local++; addFig(im.src, PHOTO_CREDITS[key] ? esc(PHOTO_CREDITS[key]) : ""); fin(); };
     im.onerror = fin; im.src = `img/scenic/photos/${key}.jpg`; }
   function fin(){ if (++done < 3 || local) return;
-    commons(n).then(ps => { if (location.hash !== "#/scenic/" + n) return;
+    commons(n).then(ps => { if (!location.hash.startsWith("#/scenic/" + n)) return;
       if (!ps.length) { const e = $("#photoEmpty"); if (e) e.textContent = "照片準備中"; return; }
       ps.forEach(p => addFig(p.src, `照片　${esc(p.who)}${p.lic ? "／" + esc(p.lic) : ""}／<a href="${p.page}" target="_blank" rel="noopener">Wikimedia Commons</a>`)); }); }
 }
@@ -717,30 +1254,54 @@ function lazyThumbs(){
 /* ---------- 路由 ---------- */
 function route(){
   const h = location.hash.replace(/^#\/?/, ""), parts = h.split("/").filter(Boolean);
-  let html = null, after = null;
+  let html = null, after = null, title = "作品總覽", travel = false;
   if (parts[0] === "cal") {
-    if (!parts[1]) html = viewYear();
-    else if (parts[1] === C.id) { html = viewMonth(); after = tryProduct; }
-    else { html = viewPiece(parts[1]); after = tryStyles; }
+    const M = CAL.months.find(m => m.id === parts[1]);
+    if (!parts[1]) { C = CAL.months[0]; html = viewYear(); title = CAL.title; }
+    else if (M) { C = M;
+      if (parts[2]) { html = viewPiece(parts[2]); after = tryStyles; }
+      else { html = viewMonth(); }
+      title = `${CAL.title}｜${C.month}・${C.city}`; }
+    else { C = CAL.months[0]; html = viewPiece(parts[1]); after = tryStyles; title = `${CAL.title}｜${C.month}・${C.city}`; }  // 台北舊網址 #/cal/w1
+  }
+  else if (parts[0] === "travel") {
+    travel = true;
+    if (!parts[1] || parts[1] === "themes") { html = viewTravel(); title = "旅行臺灣"; if (parts[1]) after = () => $("#themes").scrollIntoView(); }
+    else if (parts[1] === "start") { html = viewStart(); title = "旅行臺灣｜開盒指南"; }
+    else if (parts[1] === "tools") { html = viewTools(); title = "旅行臺灣｜畫具的故事"; }
   }
   else if (parts[0] === "scenic") {
-    if (!parts[1]) { lastScenic = "#/scenic"; html = viewScenicMap(); }
-    else if (parts[1] === "list") { lastScenic = "#/scenic/list"; html = viewScenicList(); after = lazyThumbs; }
-    else { const n = +parts[1]; html = viewScenicItem(n); after = () => { wireGallery(); loadPhotos(n); }; }
+    travel = true;
+    const p = parts[1];
+    if (!p) { html = viewScenic(); title = "旅行臺灣｜風景篇"; }
+    else if (p === "list") { html = viewScenicList(); after = lazyThumbs; title = "旅行臺灣｜全部地方"; }
+    else if (p === "finish") { html = viewFinish(); title = "旅行臺灣｜拼起來・擺出來"; }
+    else if (/^p[1-4]$/.test(p)) { html = viewPieceScenic(p); after = lazyThumbs; title = `旅行臺灣｜${(pieceById(p)||{}).name}`;
+      try { localStorage.setItem(LAST_KEY, p); } catch(e) {} }
+    else { const n = +p; html = viewScenicItem(n); title = `旅行臺灣｜${(spot(n)||{}).name}`;
+      after = () => { wireGallery(); loadPhotos(n); if (parts[2] === "visit") selectMode("visit"); }; }
   }
-  if (html === null) { html = viewHub(); after = tryHub; }
+  if (html === null) { html = viewHub(); title = "作品總覽"; }
+  document.body.classList.toggle("theme-travel", travel);   // 旅行臺灣：藍色主題＋Noto Sans TC
+  document.body.classList.toggle("theme-cal", !travel);   // 週曆與總覽：日曆原本的米紙色、墨藍、明體（12-09 CEO 改回）
   app.innerHTML = html; scrollTo(0, 0); if (after) after();
-  document.title = parts[0] === "cal" ? `城市日曆｜${C.city}` : parts[0] === "scenic" ? "畫臺灣｜風景篇" : "作品總覽";
+  document.title = title;
   if (window.IN_FRAME) parent.postMessage({hash: location.hash || "#/"}, "*");
 }
 addEventListener("hashchange", route);
 addEventListener("message", e => { if (e.data && e.data.go) location.hash = e.data.go; });
 document.addEventListener("click", e => {
   const t = e.target;
+  // 旅行臺灣：主題頁選片（點一片放大、再點同一片進入、點空白恢復）
+  if (t.closest(".tdot")) return;
+  const pc = t.closest("#board .tpc");
+  if (pc) { const id = pc.dataset.p; if (picked === id) location.hash = "#/scenic/" + id; else pick(id); return; }
+  if (picked && $("#board") && !t.closest("#side") && !t.closest("a,button")) { pick(null); return; }
+  const dn = t.closest("[data-done]"); if (dn) { setDone(+dn.dataset.done, dn.getAttribute("aria-pressed") !== "true"); refreshProgress(); return; }
+  const sc = t.closest("[data-scroll]"); if (sc) { $("#" + sc.dataset.scroll).scrollIntoView({behavior:"smooth"}); return; }
   const tab = t.closest(".modes button"); if (tab) return selectMode(tab.id.slice(2));
   const md = t.closest("[data-mode]"); if (md) { selectMode(md.dataset.mode); $(".modes").scrollIntoView({behavior:"smooth", block:"center"}); return; }
   const r = t.closest("#filters button"); if (r) { filter = r.dataset.r; route(); return; }
-  const zb = t.closest("#zoomBtn"); if (zb) { const big = $("#map").classList.toggle("big"); zb.innerHTML = big ? ic("shrink") + "恢復大小" : ic("zoom") + "放大地圖"; return; }
   const gb = t.closest("[data-gal]"); if (gb) { const g = $("#gallery"); g.scrollBy({left: +gb.dataset.gal * (g.clientWidth + 12), behavior:"smooth"}); return; }
   const v = t.closest("[data-voice]"); if (v) { v.classList.toggle("playing"); return; }
   const lk = t.closest("[data-like]"); if (lk) { const on = lk.getAttribute("aria-pressed") !== "true", n = lk.querySelector(".num");
